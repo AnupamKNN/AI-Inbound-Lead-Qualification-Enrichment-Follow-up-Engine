@@ -1,0 +1,252 @@
+{
+  "name": "AI Lead Engine - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        0
+      ],
+      "id": "df8be548-96fd-4f8f-b4b2-15a833e1c457",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst data = $json ?? {};\n\nconst execution = data.execution ?? null;\nconst trigger = data.trigger ?? null;\n\nconst error =\n  execution?.error ??\n  trigger?.error ??\n  data.error ??\n  {};\n\nfunction text(value, fallback = '') {\n  if (value === undefined || value === null) {\n    return fallback;\n  }\n\n  if (typeof value === 'string') {\n    return value.trim() || fallback;\n  }\n\n  return String(value);\n}\n\nconst errorMessage =\n  error.message ??\n  error.description ??\n  error.cause?.message ??\n  '';\n\nconst errorName =\n  error.name ??\n  error.type ??\n  (trigger ? 'WorkflowActivationError' : 'WorkflowExecutionError');\n\nreturn {\n  json: {\n    error_logged_at: new Date().toISOString(),\n\n    workflow_name: text(\n      data.workflow?.name,\n      'Unknown workflow'\n    ),\n\n    workflow_id: text(\n      data.workflow?.id\n    ),\n\n    execution_id: text(\n      execution?.id\n    ),\n\n    execution_url: text(\n      execution?.url\n    ),\n\n    failed_node: text(\n      execution?.lastNodeExecuted ?? trigger?.error?.node?.name,\n      trigger ? 'Workflow Trigger' : 'Unknown node'\n    ),\n\n    error_name: text(\n      errorName,\n      'UnknownError'\n    ),\n\n    error_message: text(\n      errorMessage,\n      'No error message supplied'\n    ),\n\n    execution_mode: text(\n      execution?.mode ?? trigger?.mode,\n      'unknown'\n    ),\n\n    retry_of: text(\n      execution?.retryOf\n    ),\n\n    error_source: execution\n      ? 'workflow_execution'\n      : trigger\n        ? 'workflow_trigger'\n        : 'unknown'\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        0
+      ],
+      "id": "15db7acc-3341-48bd-93e0-877315a44724",
+      "name": "Normalize Error Details1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Execution Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "error_logged_at",
+              "displayName": "error_logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow_name",
+              "displayName": "workflow_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow_id",
+              "displayName": "workflow_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "failed_node",
+              "displayName": "failed_node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_name",
+              "displayName": "error_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_mode",
+              "displayName": "execution_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "retry_of",
+              "displayName": "retry_of",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_source",
+              "displayName": "error_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        0
+      ],
+      "id": "8b47eea1-38c1-4068-a5b4-cd66f0e75a7e",
+      "name": "Save Error to Google Sheets"
+    },
+    {
+      "parameters": {
+        "content": "\nZONE 1 — ERROR DETECTION & TRIGGER\n\nCaptures execution failures from the main AI Lead Engine through the n8n Error Trigger and initiates centralized error-handling procedures.\n ",
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -320,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "07beccfa-32b1-41d8-a3f2-277f8008bc16",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "\nZONE 2 — ERROR CONTEXT NORMALIZATION\n\nExtracts and standardizes workflow details, execution identifiers, failed node information, error messages and execution context into a consistent logging structure.",
+        "height": 176,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "00d42a5b-76e6-44cf-b800-ebb50f972114",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "\nZONE 3 — ERROR LOGGING & PERSISTENCE\n\nAppends normalized execution failure details to the Google Sheets Execution Errors register, creating a centralized audit trail for troubleshooting and monitoring.",
+        "height": 176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "2a92920b-df3d-4592-8276-a3d89124738b",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Error Details1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Error Details1": {
+      "main": [
+        [
+          {
+            "node": "Save Error to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
