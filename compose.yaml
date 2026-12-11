@@ -1,0 +1,25 @@
+
+services:
+  n8n:
+    image: n8nio/n8n:2.50.6
+    container_name: ai-lead-engine
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5678:5678"
+
+    environment:
+      TZ: Asia/Kolkata
+      GENERIC_TIMEZONE: Asia/Kolkata
+      NODE_FUNCTION_ALLOW_BUILTIN: "url"
+
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+
+      # Local HTTP development only
+      N8N_SECURE_COOKIE: "false"
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
